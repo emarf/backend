@@ -1,0 +1,12 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testRegex": "perf/.*\\.perf-spec\\.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": "ts-jest"
+  },
+  "globalSetup": "<rootDir>/perf/global-setup.ts",
+  "setupFiles": ["<rootDir>/env.ts"],
+  "testTimeout": 30000
+}

@@ -8,7 +8,9 @@
     "test:e2e": "jest --config test/jest-e2e.json --runInBand",
     "test:schema": "jest --config test/jest-schema.json --runInBand",
     "test:review": "jest --config test/jest-review.json --runInBand",
-    "test:auth": "jest --config test/jest-auth.json --runInBand"
+    "test:review2": "jest --config test/jest-review-2.json --runInBand",
+    "test:auth": "jest --config test/jest-auth.json --runInBand",
+    "test:perf": "jest --config test/jest-perf.json --runInBand"
   },
   "dependencies": {
     "@nestjs/common": "11.2.7",

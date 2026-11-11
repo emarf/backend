@@ -37,24 +37,31 @@ Each module = theory + tasks + automated checks. You write the code, I review it
 - Database access: raw SQL via `pg` — the ORM comes in module 2, so you understand what it does under the hood
 - 📁 `exercises/03-api`, code in `api/`
 
-## Review 1 (you are here)
+## Review 1 ✅
 
 - Five short tasks that repeat the hard parts of modules 1–3 from a different angle
 - 📁 `exercises/review-1`, checks in `api/test/review` (`pnpm test:review`)
 
-## Module 4. Authentication and security (next)
+## Module 4. Authentication and security ✅
 
 - Password hashing, sessions vs JWT, refresh tokens
 - Where to store a token and why httpOnly cookies
 - CORS, CSRF, SQL injection — break it, then fix it
 - 📁 `exercises/04-auth`, checks in `api/test/auth` (`pnpm test:auth`)
 
-## Module 5. Indexes and database performance
+## Review 2 (you are here)
+
+- Five short tasks that repeat module 4 from a different angle: a password change, IDOR,
+  a webhook signature, a safe ORDER BY, and a code review of buggy auth code
+- 📁 `exercises/review-2`, checks in `api/test/review-2` (`pnpm test:review2`)
+
+## Module 5. Indexes and database performance (next)
 
 - `EXPLAIN ANALYZE`: reading a query plan
 - B-tree indexes, composite indexes, when an index does not help
 - Generate millions of rows and make a slow query 100× faster
-- The N+1 problem
+- The N+1 problem, keyset pagination
+- 📁 `exercises/05-performance`, checks in `api/test/perf` (`pnpm test:perf`)
 
 ## Module 6. Transactions and concurrency ⭐
 
