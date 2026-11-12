@@ -18,3 +18,12 @@ export class LoginDto {
   @IsString()
   password: string;
 }
+
+export class PasswordDto {
+  @IsString()
+  currentPassword: string;
+
+  @IsString()
+  @Length(8, 72)
+  newPassword: string;
+}

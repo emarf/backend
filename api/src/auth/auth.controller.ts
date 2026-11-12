@@ -17,7 +17,7 @@ import {
   SESSION_TTL_MS,
 } from './constants';
 import { CurrentUser } from './current-user.decorator';
-import { LoginDto, RegisterDto } from './dto/auth.dto';
+import { LoginDto, PasswordDto, RegisterDto } from './dto/auth.dto';
 import { Public } from './public.decorator';
 
 @Controller('auth')
@@ -47,6 +47,19 @@ export class AuthController {
   @Get('/me')
   me(@CurrentUser() user: PublicUser) {
     return user;
+  }
+
+  @Post('/password')
+  @HttpCode(204)
+  async changePassword(
+    @CurrentUser() user: PublicUser,
+    @Body() dto: PasswordDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    await this.authService.changePassword(user.id, dto);
+
+    res.clearCookie('sid', COOKIE_OPTIONS);
+    res.clearCookie('refresh', REFRESH_COOKIE_OPTIONS);
   }
 
   @Public()

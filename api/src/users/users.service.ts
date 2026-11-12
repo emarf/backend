@@ -30,6 +30,17 @@ export class UsersService {
     }
   }
 
+  async updatePasswordHash(
+    id: number,
+    hash: string,
+    tx: Prisma.TransactionClient = this.prisma,
+  ) {
+    await tx.user.update({
+      data: { passwordHash: hash },
+      where: { id },
+    });
+  }
+
   async getUserOrders(id: number) {
     const user = await this.prisma.user.findUnique({
       select: { id: true },
@@ -75,6 +86,13 @@ export class UsersService {
   async getUserById(id: number) {
     return this.prisma.user.findUnique({
       select: USER_SELECT,
+      where: { id },
+    });
+  }
+
+  async findPasswordHashById(id: number) {
+    return this.prisma.user.findUnique({
+      select: { passwordHash: true },
       where: { id },
     });
   }

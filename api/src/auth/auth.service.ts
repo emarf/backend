@@ -1,10 +1,14 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import crypto from 'crypto';
 import { PrismaService } from '../database/prisma.service';
-import { USER_SELECT } from '../users/public-user';
+import { PublicUser, USER_SELECT } from '../users/public-user';
 import { UsersService } from '../users/users.service';
 import { DUMMY_HASH, REFRESH_TOKEN_TTL_MS, SESSION_TTL_MS } from './constants';
-import { LoginDto, RegisterDto } from './dto/auth.dto';
+import { LoginDto, PasswordDto, RegisterDto } from './dto/auth.dto';
 
 const DEV_SECRET = 'dev-only-secret';
 const TOKEN_EXPIRATION_SECONDS = 900;
@@ -217,5 +221,26 @@ export class AuthService {
     }
 
     throw new UnauthorizedException('Not authenticated');
+  }
+
+  async changePassword(id: number, dto: PasswordDto) {
+    const user = await this.usersService.findPasswordHashById(id);
+
+    const isHashValid = await this.verify(
+      dto.currentPassword,
+      user?.passwordHash ?? DUMMY_HASH,
+    );
+
+    if (!user?.passwordHash || !isHashValid) {
+      throw new ForbiddenException();
+    }
+
+    const hash = await this.hash(dto.newPassword);
+
+    await this.prisma.$transaction(async (tx) => {
+      await this.usersService.updatePasswordHash(id, hash, tx);
+      await tx.session.deleteMany({ where: { userId: id } });
+      await tx.refreshToken.deleteMany({ where: { userId: id } });
+    });
   }
 }
