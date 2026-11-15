@@ -115,4 +115,28 @@ export class OrdersService {
       `Order ${id} is already not ${ORDER_STATUS.PENDING}`,
     );
   }
+
+  async cancelUserOrder(orderId: number, userId: number) {
+    const { count } = await this.prisma.order.updateMany({
+      data: { status: ORDER_STATUS.CANCELLED },
+      where: { id: orderId, userId, status: ORDER_STATUS.PENDING },
+    });
+
+    if (count) {
+      return;
+    }
+
+    const order = await this.prisma.order.findUnique({
+      select: { id: true },
+      where: { id: orderId, userId },
+    });
+
+    if (!order) {
+      throw new NotFoundException(`No order with id ${orderId}`);
+    }
+
+    throw new ConflictException(
+      `Order ${orderId} is already not ${ORDER_STATUS.PENDING}`,
+    );
+  }
 }
