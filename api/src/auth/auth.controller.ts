@@ -1,4 +1,3 @@
-import { REFRESH_COOKIE_OPTIONS } from './constants/index';
 import {
   Body,
   Controller,
@@ -11,11 +10,8 @@ import {
 import { Request, Response } from 'express';
 import { PublicUser } from '../users/public-user';
 import { AuthService } from './auth.service';
-import {
-  COOKIE_OPTIONS,
-  REFRESH_TOKEN_TTL_MS,
-  SESSION_TTL_MS,
-} from './constants';
+import { COOKIE_OPTIONS, SESSION_TTL_MS } from './constants';
+import { REFRESH_COOKIE_OPTIONS } from './constants/index';
 import { CurrentUser } from './current-user.decorator';
 import { LoginDto, PasswordDto, RegisterDto } from './dto/auth.dto';
 import { Public } from './public.decorator';
