@@ -4,11 +4,12 @@ import { createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 // and it has bugs. Fix them without rewriting the file from scratch.
 
 export function hashPassword(password: string): Promise<string> {
-  const salt = Buffer.from('tickets-salt');
+  const salt = randomBytes(16).toString('hex');
+
   return new Promise((resolve, reject) => {
     scrypt(password, salt, 64, (err, key) => {
-      if (err) reject(err);
-      resolve(`${salt.toString('hex')}:${key.toString('hex')}`);
+      if (err) return reject(err);
+      resolve(`${salt}:${key.toString('hex')}`);
     });
   });
 }
@@ -20,7 +21,7 @@ const signature = (data: string, secret: string) =>
   createHmac('sha256', secret).update(data).digest('base64url');
 
 export function signToken(userId: number, secret: string): string {
-  const iat = Date.now();
+  const iat = Math.floor(Date.now() / 1000);
   const data = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: userId, iat, exp: iat + 900 })}`;
   return `${data}.${signature(data, secret)}`;
 }
@@ -30,17 +31,21 @@ export function verifyToken(
   secret: string,
 ): { sub: number } | null {
   const [header, payload, sig] = token.split('.');
-  const { alg } = JSON.parse(Buffer.from(header, 'base64url').toString());
-  const { sub, exp } = JSON.parse(Buffer.from(payload, 'base64url').toString());
-
-  if (alg === 'none') return { sub };
+  if (!sig) return null;
 
   const expected = Buffer.from(
     signature(`${header}.${payload}`, secret),
     'base64url',
   );
-  if (!timingSafeEqual(Buffer.from(sig, 'base64url'), expected)) return null;
-  if (exp < Date.now()) return null;
+  const received = Buffer.from(sig, 'base64url');
+
+  if (expected.length !== received.length) return null;
+
+  if (!timingSafeEqual(received, expected)) return null;
+
+  const { sub, exp } = JSON.parse(Buffer.from(payload, 'base64url').toString());
+
+  if (exp <= Math.floor(Date.now() / 1000)) return null;
 
   return { sub };
 }
@@ -50,6 +55,6 @@ export function sessionCookieOptions() {
     httpOnly: true,
     sameSite: 'lax' as const,
     path: '/',
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: 60 * 60 * 24 * 7 * 1000,
   };
 }
