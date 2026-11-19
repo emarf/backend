@@ -9,17 +9,19 @@ export async function venueReport(
   venueId: number,
 ): Promise<VenueReportRow[]> {
   const events = await prisma.event.findMany({
+    select: {
+      id: true,
+      title: true,
+      _count: { select: { tickets: true } },
+    },
     where: { venueId },
     orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
     take: 50,
   });
 
-  const report: VenueReportRow[] = [];
-  for (const event of events) {
-    const ticketsSold = await prisma.ticket.count({
-      where: { eventId: event.id },
-    });
-    report.push({ id: event.id, title: event.title, ticketsSold });
-  }
-  return report;
+  return events.map((event) => ({
+    id: event.id,
+    title: event.title,
+    ticketsSold: event._count.tickets,
+  }));
 }
