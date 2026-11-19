@@ -10,23 +10,36 @@ export async function transfer(
   amountCents: number,
   pause: () => Promise<void> = async () => {},
 ): Promise<'ok' | 'insufficient_funds'> {
+  if (!fromId || !toId || fromId === toId) {
+    throw new Error('Cannot transfer to the same wallet');
+  }
+
   // A transaction lives on one connection, so take one from the pool and keep it to the end
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
 
-    const from = await client.query<{ balance_cents: number }>(
-      'SELECT balance_cents FROM lab.wallets WHERE id = $1 FOR UPDATE',
-      [fromId],
+    const { rows, rowCount } = await client.query<{
+      id: number;
+      balance_cents: number;
+    }>(
+      'SELECT id, balance_cents FROM lab.wallets WHERE id IN ($1,$2) ORDER BY id FOR UPDATE',
+      [fromId, toId],
     );
+
+    if (rowCount !== 2) {
+      throw new Error('Wallet not found');
+    }
+
+    const from = rows.find((row) => row.id === fromId);
+
+    if (!from) {
+      throw new Error('Wallet not found');
+    }
 
     await pause();
 
-    await client.query('SELECT 1 FROM lab.wallets WHERE id = $1 FOR UPDATE', [
-      toId,
-    ]);
-
-    if (from.rows[0].balance_cents < amountCents) {
+    if (from.balance_cents < amountCents) {
       await client.query('ROLLBACK');
       return 'insufficient_funds';
     }

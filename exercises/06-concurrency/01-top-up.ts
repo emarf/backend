@@ -10,17 +10,12 @@ export async function topUp(
   amountCents: number,
   pause: () => Promise<void> = async () => {},
 ): Promise<number> {
-  const { rows } = await pool.query<{ balance_cents: number }>(
-    'SELECT balance_cents FROM lab.wallets WHERE id = $1',
-    [walletId],
-  );
-  const balance = rows[0].balance_cents + amountCents;
-
   await pause();
 
-  await pool.query('UPDATE lab.wallets SET balance_cents = $2 WHERE id = $1', [
-    walletId,
-    balance,
-  ]);
-  return balance;
+  const { rows } = await pool.query<{ balance_cents: number }>(
+    'UPDATE lab.wallets SET balance_cents = balance_cents + $2 WHERE id = $1 RETURNING balance_cents',
+    [walletId, amountCents],
+  );
+
+  return rows[0].balance_cents;
 }
