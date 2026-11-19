@@ -63,7 +63,7 @@ Each module = theory + tasks + automated checks. You write the code, I review it
 - The N+1 problem, keyset pagination
 - 📁 `exercises/05-performance`, checks in `api/test/perf` (`pnpm test:perf`)
 
-## Module 6. Transactions and concurrency ⭐ (next)
+## Module 6. Transactions and concurrency ⭐ (you are here)
 
 - ACID, isolation levels
 - Task: two people buy the last ticket at the same time
