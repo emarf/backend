@@ -10,7 +10,8 @@
     "test:review": "jest --config test/jest-review.json --runInBand",
     "test:review2": "jest --config test/jest-review-2.json --runInBand",
     "test:auth": "jest --config test/jest-auth.json --runInBand",
-    "test:perf": "jest --config test/jest-perf.json --runInBand"
+    "test:perf": "jest --config test/jest-perf.json --runInBand",
+    "test:concurrency": "jest --config test/jest-concurrency.json --runInBand"
   },
   "dependencies": {
     "@nestjs/common": "11.2.7",

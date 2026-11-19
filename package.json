@@ -9,6 +9,7 @@
     "db:psql": "docker compose exec postgres psql -U app -d tickets",
     "db:migrate": "node tools/migrate.ts",
     "db:bulk": "docker compose exec -T postgres psql -U app -d tickets -v ON_ERROR_STOP=1 -q < db/bulk/bulk.sql",
+    "db:lab": "docker compose exec -T postgres psql -U app -d tickets -v ON_ERROR_STOP=1 -q < db/lab/lab.sql",
     "prisma": "pnpm --filter tickets-api exec prisma",
     "check:sql": "node tools/check-sql.ts",
     "api:dev": "pnpm --filter tickets-api start:dev",
@@ -18,6 +19,7 @@
     "test:review2": "pnpm --filter tickets-api test:review2",
     "test:auth": "pnpm --filter tickets-api test:auth",
     "test:perf": "pnpm --filter tickets-api test:perf",
+    "test:concurrency": "pnpm --filter tickets-api test:concurrency",
     "format": "prettier --write \"api/**/*.ts\" \"tools/**/*.ts\"",
     "format:check": "prettier --check \"api/**/*.ts\" \"tools/**/*.ts\""
   },

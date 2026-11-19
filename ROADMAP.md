@@ -68,6 +68,8 @@ Each module = theory + tasks + automated checks. You write the code, I review it
 - ACID, isolation levels
 - Task: two people buy the last ticket at the same time
 - `SELECT ... FOR UPDATE`, optimistic locking, idempotent payments
+- Deadlocks and lock order, write skew and `SERIALIZABLE` with retries
+- 📁 `exercises/06-concurrency`, checks in `api/test/concurrency` (`pnpm test:concurrency`)
 
 ## Module 7. Redis
 
