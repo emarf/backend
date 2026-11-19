@@ -40,7 +40,7 @@ every row of the table and throws away the ones that don't match.
 deletes). Read the plan from the innermost line outwards. The words to know:
 
 | In the plan | Means |
-|---|---|
+| --- | --- |
 | `Seq Scan on orders` | reads the whole table |
 | `Index Scan using x on orders` | walks the index, then fetches each matching row |
 | `Bitmap Index Scan` + `Bitmap Heap Scan` | collects many matches from the index first, then reads the table pages in order |

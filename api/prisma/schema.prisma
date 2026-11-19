@@ -21,6 +21,7 @@ model Event {
   artists   EventArtist[]
 
   @@map("events")
+  @@index([category, startsAt])
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -34,6 +35,8 @@ model Order {
   tickets   Ticket[]
 
   @@map("orders")
+  @@index(userId)
+  @@index(createdAt)
 }
 
 model Ticket {
@@ -47,6 +50,7 @@ model Ticket {
 
   @@unique([eventId, seatNo])
   @@map("tickets")
+  @@index(orderId)
 }
 
 model User {
