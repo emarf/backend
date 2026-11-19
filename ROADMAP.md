@@ -49,13 +49,13 @@ Each module = theory + tasks + automated checks. You write the code, I review it
 - CORS, CSRF, SQL injection — break it, then fix it
 - 📁 `exercises/04-auth`, checks in `api/test/auth` (`pnpm test:auth`)
 
-## Review 2 (you are here)
+## Review 2 ✅
 
 - Five short tasks that repeat module 4 from a different angle: a password change, IDOR,
   a webhook signature, a safe ORDER BY, and a code review of buggy auth code
 - 📁 `exercises/review-2`, checks in `api/test/review-2` (`pnpm test:review2`)
 
-## Module 5. Indexes and database performance (next)
+## Module 5. Indexes and database performance ✅
 
 - `EXPLAIN ANALYZE`: reading a query plan
 - B-tree indexes, composite indexes, when an index does not help
@@ -63,7 +63,7 @@ Each module = theory + tasks + automated checks. You write the code, I review it
 - The N+1 problem, keyset pagination
 - 📁 `exercises/05-performance`, checks in `api/test/perf` (`pnpm test:perf`)
 
-## Module 6. Transactions and concurrency ⭐
+## Module 6. Transactions and concurrency ⭐ (next)
 
 - ACID, isolation levels
 - Task: two people buy the last ticket at the same time
