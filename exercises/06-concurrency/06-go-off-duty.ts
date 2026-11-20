@@ -12,10 +12,19 @@ export async function goOffDuty(
   try {
     await client.query('BEGIN');
 
+    await client.query(
+      `
+      SELECT 1 FROM venues
+      WHERE id = (SELECT venue_id FROM lab.venue_staff WHERE id = $1)
+      FOR UPDATE
+      `,
+      [staffId],
+    );
+
     const { rows } = await client.query<{ on_duty: number }>(
       `SELECT count(*)::int AS on_duty FROM lab.venue_staff
-       WHERE on_duty
-         AND venue_id = (SELECT venue_id FROM lab.venue_staff WHERE id = $1)`,
+      WHERE on_duty
+        AND venue_id = (SELECT venue_id FROM lab.venue_staff WHERE id = $1)`,
       [staffId],
     );
 

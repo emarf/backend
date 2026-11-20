@@ -15,24 +15,27 @@ export async function saveEventPage(
   expectedVersion: number,
   pause: () => Promise<void> = async () => {},
 ): Promise<SaveResult> {
+  await pause();
+
+  const result = await pool.query<{ version: number }>(
+    `UPDATE lab.event_pages SET description = $2, version = version + 1
+    WHERE event_id = $1 AND version = $3
+    RETURNING version`,
+    [eventId, description, expectedVersion],
+  );
+
+  if (result.rowCount) {
+    return { status: 'saved', version: result.rows[0].version };
+  }
+
   const { rows } = await pool.query<{ version: number }>(
     'SELECT version FROM lab.event_pages WHERE event_id = $1',
     [eventId],
   );
+
   if (!rows.length) {
     return { status: 'not_found' };
   }
-  if (rows[0].version !== expectedVersion) {
-    return { status: 'conflict' };
-  }
 
-  await pause();
-
-  const updated = await pool.query<{ version: number }>(
-    `UPDATE lab.event_pages SET description = $2, version = version + 1
-     WHERE event_id = $1
-     RETURNING version`,
-    [eventId, description],
-  );
-  return { status: 'saved', version: updated.rows[0].version };
+  return { status: 'conflict' };
 }

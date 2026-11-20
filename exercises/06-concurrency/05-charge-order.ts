@@ -27,24 +27,62 @@ export async function chargeOrder(
 ): Promise<ChargeResult> {
   const { orderId, amountCents, idempotencyKey } = request;
 
-  const existing = await pool.query<{ provider_charge_id: string }>(
-    'SELECT provider_charge_id FROM lab.payments WHERE idempotency_key = $1',
-    [idempotencyKey],
+  await pause();
+
+  const { rowCount } = await pool.query(
+    `INSERT INTO lab.payments (idempotency_key, order_id, amount_cents, status)
+    VALUES ($1, $2, $3, 'processing')
+    ON CONFLICT (idempotency_key) DO NOTHING`,
+    [idempotencyKey, orderId, amountCents],
   );
-  if (existing.rows.length) {
+
+  if (!rowCount) {
+    const existing = await pool.query<{
+      order_id: number;
+      amount_cents: number;
+      status: 'processing' | 'succeeded';
+      provider_charge_id: string;
+    }>(
+      'SELECT order_id, amount_cents, status, provider_charge_id FROM lab.payments WHERE idempotency_key = $1',
+      [idempotencyKey],
+    );
+
+    if (
+      existing.rows[0].order_id !== orderId ||
+      existing.rows[0].amount_cents !== amountCents
+    ) {
+      return { status: 'key_reused' };
+    }
+
+    if (existing.rows[0].status === 'processing') {
+      return { status: 'in_progress' };
+    }
+
     return {
       status: 'succeeded',
       chargeId: existing.rows[0].provider_charge_id,
     };
   }
 
-  await pause();
+  let chargeId: string;
+  try {
+    chargeId = await provider(amountCents);
+  } catch (error) {
+    await pool.query(
+      `DELETE FROM lab.payments
+      WHERE idempotency_key = $1`,
+      [idempotencyKey],
+    );
 
-  const chargeId = await provider(amountCents);
+    throw error;
+  }
+
   await pool.query(
-    `INSERT INTO lab.payments (idempotency_key, order_id, amount_cents, status, provider_charge_id)
-     VALUES ($1, $2, $3, 'succeeded', $4)`,
-    [idempotencyKey, orderId, amountCents, chargeId],
+    `UPDATE lab.payments
+    SET status = 'succeeded', provider_charge_id = $2
+    WHERE idempotency_key = $1`,
+    [idempotencyKey, chargeId],
   );
+
   return { status: 'succeeded', chargeId };
 }
