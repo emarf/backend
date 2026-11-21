@@ -8,18 +8,26 @@ export async function goOffDuty(
   staffId: number,
   pause: () => Promise<void> = async () => {},
 ): Promise<'off' | 'last_on_duty'> {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      return await attemptGoOffDuty(pool, staffId, pause);
+    } catch (error) {
+      const isSerializationFailure =
+        (error as { code?: string }).code === '40001';
+      if (!isSerializationFailure || attempt === 3) throw error;
+    }
+  }
+  throw new Error('unreachable'); // TypeScript wants a return after the loop
+}
+
+async function attemptGoOffDuty(
+  pool: Pool,
+  staffId: number,
+  pause: () => Promise<void> = async () => {},
+): Promise<'off' | 'last_on_duty'> {
   const client = await pool.connect();
   try {
-    await client.query('BEGIN');
-
-    await client.query(
-      `
-      SELECT 1 FROM venues
-      WHERE id = (SELECT venue_id FROM lab.venue_staff WHERE id = $1)
-      FOR UPDATE
-      `,
-      [staffId],
-    );
+    await client.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
 
     const { rows } = await client.query<{ on_duty: number }>(
       `SELECT count(*)::int AS on_duty FROM lab.venue_staff
