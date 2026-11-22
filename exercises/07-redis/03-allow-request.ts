@@ -12,10 +12,13 @@ export async function allowRequest(
   pause: () => Promise<void> = async () => {},
 ): Promise<boolean> {
   const key = `rate:${clientId}`;
-  const count = Number(await redis.get(key));
+  const [count] = await redis
+    .multi()
+    .incr(key)
+    .expire(key, windowSeconds, 'NX')
+    .exec();
+
   await pause();
 
-  if (count >= limit) return false;
-  await redis.set(key, String(count + 1));
-  return true;
+  return Number(count) <= limit;
 }
