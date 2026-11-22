@@ -1,0 +1,12 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testRegex": "redis/.*\\.redis-spec\\.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": "ts-jest"
+  },
+  "globalSetup": "<rootDir>/redis/global-setup.ts",
+  "setupFiles": ["<rootDir>/env.ts"],
+  "testTimeout": 30000
+}

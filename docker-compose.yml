@@ -21,5 +21,17 @@ services:
       timeout: 3s
       retries: 15
 
+  redis:
+    image: redis:8
+    container_name: tickets-redis
+    ports:
+      - "6379:6379"
+    # No volume: everything in Redis here is a cache or a short-lived key, losing it is fine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
 volumes:
   pgdata:

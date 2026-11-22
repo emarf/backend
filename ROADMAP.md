@@ -71,12 +71,13 @@ Each module = theory + tasks + automated checks. You write the code, I review it
 - Deadlocks and lock order, write skew and `SERIALIZABLE` with retries
 - 📁 `exercises/06-concurrency`, checks in `api/test/concurrency` (`pnpm test:concurrency`)
 
-## Module 7. Redis (next)
+## Module 7. Redis (you are here)
 
 - Caching (cache-aside, invalidation)
 - Rate limiting
 - Holding a seat for 10 minutes (TTL)
 - Distributed locks
+- 📁 `exercises/07-redis`, checks in `api/test/redis` (`pnpm test:redis`)
 
 ## Module 8. Kafka and async processing
 

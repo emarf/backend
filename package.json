@@ -10,6 +10,7 @@
     "db:migrate": "node tools/migrate.ts",
     "db:bulk": "docker compose exec -T postgres psql -U app -d tickets -v ON_ERROR_STOP=1 -q < db/bulk/bulk.sql",
     "db:lab": "docker compose exec -T postgres psql -U app -d tickets -v ON_ERROR_STOP=1 -q < db/lab/lab.sql",
+    "redis:cli": "docker compose exec redis redis-cli",
     "prisma": "pnpm --filter tickets-api exec prisma",
     "check:sql": "node tools/check-sql.ts",
     "api:dev": "pnpm --filter tickets-api start:dev",
@@ -20,6 +21,7 @@
     "test:auth": "pnpm --filter tickets-api test:auth",
     "test:perf": "pnpm --filter tickets-api test:perf",
     "test:concurrency": "pnpm --filter tickets-api test:concurrency",
+    "test:redis": "pnpm --filter tickets-api test:redis",
     "format": "prettier --write \"api/**/*.ts\" \"tools/**/*.ts\"",
     "format:check": "prettier --check \"api/**/*.ts\" \"tools/**/*.ts\""
   },
@@ -27,7 +29,8 @@
     "node": ">=24"
   },
   "dependencies": {
-    "pg": "8.16.3"
+    "pg": "8.16.3",
+    "redis": "6.3.1"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
