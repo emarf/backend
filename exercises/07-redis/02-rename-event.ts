@@ -11,7 +11,7 @@ export async function renameEvent(
   title: string,
   pause: () => Promise<void> = async () => {},
 ): Promise<void> {
-  await redis.del(`event:${id}`);
-  await pause();
   await pool.query('UPDATE events SET title = $2 WHERE id = $1', [id, title]);
+  await pause();
+  await redis.del(`event:${id}`);
 }
