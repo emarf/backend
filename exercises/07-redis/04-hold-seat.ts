@@ -13,10 +13,19 @@ export async function holdSeat(
   pause: () => Promise<void> = async () => {},
 ): Promise<'held' | 'taken'> {
   const key = `hold:${eventId}:${seatNo}`;
-  const holder = await redis.get(key);
+
+  const answer = await redis.set(key, String(userId), {
+    condition: 'NX',
+    expiration: { type: 'EX', value: ttlSeconds },
+  });
+
+  if (answer === 'OK') {
+    return 'held';
+  }
+
   await pause();
 
-  if (holder && holder !== String(userId)) return 'taken';
-  await redis.set(key, String(userId));
-  return 'held';
+  const holder = await redis.get(key);
+
+  return holder === String(userId) ? 'held' : 'taken';
 }
