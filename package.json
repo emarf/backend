@@ -11,6 +11,7 @@
     "db:bulk": "docker compose exec -T postgres psql -U app -d tickets -v ON_ERROR_STOP=1 -q < db/bulk/bulk.sql",
     "db:lab": "docker compose exec -T postgres psql -U app -d tickets -v ON_ERROR_STOP=1 -q < db/lab/lab.sql",
     "redis:cli": "docker compose exec redis redis-cli",
+    "kafka:sh": "docker compose exec -w /opt/kafka/bin kafka bash",
     "prisma": "pnpm --filter tickets-api exec prisma",
     "check:sql": "node tools/check-sql.ts",
     "api:dev": "pnpm --filter tickets-api start:dev",
@@ -22,6 +23,7 @@
     "test:perf": "pnpm --filter tickets-api test:perf",
     "test:concurrency": "pnpm --filter tickets-api test:concurrency",
     "test:redis": "pnpm --filter tickets-api test:redis",
+    "test:kafka": "pnpm --filter tickets-api test:kafka",
     "format": "prettier --write \"api/**/*.ts\" \"tools/**/*.ts\"",
     "format:check": "prettier --check \"api/**/*.ts\" \"tools/**/*.ts\""
   },
@@ -29,6 +31,7 @@
     "node": ">=24"
   },
   "dependencies": {
+    "@confluentinc/kafka-javascript": "1.11.0",
     "pg": "8.16.3",
     "redis": "6.3.1"
   },

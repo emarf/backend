@@ -79,11 +79,12 @@ Each module = theory + tasks + automated checks. You write the code, I review it
 - Distributed locks
 - 📁 `exercises/07-redis`, checks in `api/test/redis` (`pnpm test:redis`)
 
-## Module 8. Kafka and async processing (next)
+## Module 8. Kafka and async processing (you are here)
 
 - Why queues: "paid → send an email, issue the ticket, update analytics"
 - Producers, consumers, topics, partitions, consumer groups
 - The Outbox pattern, at-least-once delivery
+- 📁 `exercises/08-kafka`, checks in `api/test/kafka` (`pnpm test:kafka`)
 
 ## Module 9. Microservices and gRPC
 

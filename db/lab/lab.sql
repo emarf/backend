@@ -1,6 +1,6 @@
 SET client_min_messages = warning;
 
--- Module 6 lab tables. They live in their own schema `lab`, outside `public`,
+-- Lab tables for modules 6 and 8. They live in their own schema `lab`, outside `public`,
 -- so Prisma does not see them and `prisma migrate dev` never asks to drop them.
 -- Safe to run again: it only creates what is missing.
 -- Money is stored in integer cents: no rounding, and pg returns a JS number, not a string.
@@ -37,6 +37,33 @@ CREATE TABLE IF NOT EXISTS lab.venue_staff (
     venue_id  integer NOT NULL REFERENCES public.venues (id),
     name      text    NOT NULL,
     on_duty   boolean NOT NULL
+);
+
+-- Module 8, 02 and 03: the transactional outbox. A row is written in the same transaction as the
+-- change it describes; a relay sends it to Kafka later and sets sent_at
+CREATE TABLE IF NOT EXISTS lab.outbox (
+    id          bigserial   PRIMARY KEY,
+    topic       text        NOT NULL,
+    key         text        NOT NULL,
+    payload     jsonb       NOT NULL,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    sent_at     timestamptz
+);
+
+-- The relay only ever looks for unsent rows, in id order
+CREATE INDEX IF NOT EXISTS outbox_unsent_idx ON lab.outbox (id) WHERE sent_at IS NULL;
+
+-- Module 8, 04: the events a consumer has already handled, and what handling one means here
+CREATE TABLE IF NOT EXISTS lab.processed_events (
+    event_id      uuid        PRIMARY KEY,
+    processed_at  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS lab.emails (
+    id          serial      PRIMARY KEY,
+    order_id    integer     NOT NULL REFERENCES public.orders (id),
+    kind        text        NOT NULL,
+    created_at  timestamptz NOT NULL DEFAULT now()
 );
 
 -- A few rows to play with in psql (the tests make their own)
