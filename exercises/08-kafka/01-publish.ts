@@ -16,6 +16,6 @@ export async function publishOrderEvent(
 ): Promise<void> {
   await producer.send({
     topic,
-    messages: [{ value: JSON.stringify(event) }],
+    messages: [{ key: String(event.orderId), value: JSON.stringify(event) }],
   });
 }
