@@ -13,21 +13,36 @@ export async function relayOutbox(
   batchSize = 100,
   pause: () => Promise<void> = async () => {},
 ): Promise<number> {
-  const { rows } = await pool.query<OutboxRow>(
-    `SELECT id, topic, key, payload FROM lab.outbox
-    WHERE sent_at IS NULL ORDER BY id LIMIT $1`,
-    [batchSize],
-  );
-  await pause();
+  const client = await pool.connect();
 
-  await pool.query('UPDATE lab.outbox SET sent_at = now() WHERE id = ANY($1)', [
-    rows.map((row) => row.id),
-  ]);
-  for (const row of rows) {
-    await producer.send({
-      topic: row.topic,
-      messages: [{ key: row.key, value: JSON.stringify(row.payload) }],
-    });
+  try {
+    await client.query('BEGIN');
+    const { rows } = await client.query<OutboxRow>(
+      `SELECT id, topic, key, payload FROM lab.outbox
+    WHERE sent_at IS NULL ORDER BY id LIMIT $1 FOR UPDATE SKIP LOCKED;`,
+      [batchSize],
+    );
+    await pause();
+
+    for (const row of rows) {
+      await producer.send({
+        topic: row.topic,
+        messages: [{ key: row.key, value: JSON.stringify(row.payload) }],
+      });
+    }
+
+    await client.query(
+      'UPDATE lab.outbox SET sent_at = now() WHERE id = ANY($1)',
+      [rows.map((row) => row.id)],
+    );
+
+    await client.query('COMMIT');
+
+    return rows.length;
+  } catch (e) {
+    await client.query('ROLLBACK');
+    throw e;
+  } finally {
+    client.release();
   }
-  return rows.length;
 }
