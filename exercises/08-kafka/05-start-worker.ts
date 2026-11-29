@@ -10,7 +10,9 @@ export async function startWorker(
   topic: string,
   handle: (event: OrderPaid) => Promise<unknown>,
 ): Promise<Consumer> {
-  const consumer = kafka.consumer({ kafkaJS: { groupId } });
+  const consumer = kafka.consumer({
+    kafkaJS: { groupId, fromBeginning: true },
+  });
   await consumer.connect();
   await consumer.subscribe({ topics: [topic] });
 
@@ -20,6 +22,7 @@ export async function startWorker(
         await handle(JSON.parse(message.value!.toString()) as OrderPaid);
       } catch (error) {
         console.error('Could not handle an event', error);
+        throw error;
       }
     },
   });
