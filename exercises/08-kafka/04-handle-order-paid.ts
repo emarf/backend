@@ -10,10 +10,34 @@ export async function handleOrderPaid(
   event: OrderPaid,
   pause: () => Promise<void> = async () => {},
 ): Promise<'sent' | 'duplicate'> {
-  await pause();
-  await pool.query(
-    "INSERT INTO lab.emails (order_id, kind) VALUES ($1, 'tickets')",
-    [event.orderId],
-  );
-  return 'sent';
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const { rowCount } = await client.query(
+      `
+      INSERT INTO lab.processed_events (event_id) VALUES ($1) ON CONFLICT (event_id) DO NOTHING
+      `,
+      [event.eventId],
+    );
+
+    if (rowCount === 0) {
+      await client.query('COMMIT');
+      return 'duplicate';
+    }
+
+    await pause();
+    await client.query(
+      "INSERT INTO lab.emails (order_id, kind) VALUES ($1, 'tickets')",
+      [event.orderId],
+    );
+
+    await client.query('COMMIT');
+    return 'sent';
+  } catch (e) {
+    await client.query('ROLLBACK');
+    throw e;
+  } finally {
+    client.release();
+  }
 }
