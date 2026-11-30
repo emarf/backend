@@ -6,6 +6,10 @@ complex reports, races for the last ticket, caching, queues, load.
 
 Each module = theory + tasks + automated checks. You write the code, I review it.
 
+Interview questions to practise go to [`interview/questions.md`](interview/questions.md), with the answer to
+give and where the course covers it. At the end of every module: a short mock interview on that
+module's questions from there, out loud, in English.
+
 ## Module 0. Environment ✅
 
 - [x] Install Docker Desktop (or OrbStack)
@@ -92,6 +96,16 @@ Each module = theory + tasks + automated checks. You write the code, I review it
 - Extract the payment service and talk to it over gRPC
 - Deadlines, retries, contract evolution, circuit breakers
 - 📁 `exercises/09-grpc`, checks in `api/test/grpc` (`pnpm test:grpc`)
+
+## Review 3. Interview gaps
+
+- Postgres under the hood: MVCC, `VACUUM`, `ANALYZE` and stale statistics, autovacuum per table
+- Join algorithms (nested loop, hash, merge), and how to make less data go into a join
+- Bulk loads: `COPY`, what indexes cost on insert, dropping and rebuilding them
+- Materialized views for a result that is the same for every user
+- Out-of-order events: a status as a state machine with allowed transitions
+- RabbitMQ next to Kafka: a queue vs a log
+- The list grows with every practice round: the ⚠️ entries in `interview/questions.md`
 
 ## Module 10. Load (RPS)
 
