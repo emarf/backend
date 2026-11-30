@@ -7,3 +7,4 @@ allowBuilds:
   '@prisma/engines': true
   prisma: true
   '@confluentinc/kafka-javascript': true
+  protobufjs: false # its postinstall only prints a notice

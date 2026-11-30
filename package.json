@@ -24,6 +24,7 @@
     "test:concurrency": "pnpm --filter tickets-api test:concurrency",
     "test:redis": "pnpm --filter tickets-api test:redis",
     "test:kafka": "pnpm --filter tickets-api test:kafka",
+    "test:grpc": "pnpm --filter tickets-api test:grpc",
     "format": "prettier --write \"api/**/*.ts\" \"tools/**/*.ts\"",
     "format:check": "prettier --check \"api/**/*.ts\" \"tools/**/*.ts\""
   },
@@ -32,6 +33,8 @@
   },
   "dependencies": {
     "@confluentinc/kafka-javascript": "1.11.0",
+    "@grpc/grpc-js": "1.14.7",
+    "@grpc/proto-loader": "0.8.1",
     "pg": "8.16.3",
     "redis": "6.3.1"
   },

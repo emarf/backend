@@ -1,0 +1,21 @@
+// Task 04. Version 2 of payment.proto. Two changes: the service takes other currencies than
+// EUR now, and nobody ever filled `note`, so it goes. The old app servers keep running v1
+// while the new ones roll out, and both must talk to both versions of the payment service.
+syntax = "proto3";
+
+package payments.v1;
+
+service PaymentService {
+  rpc Charge (ChargeRequest) returns (ChargeReply);
+}
+
+message ChargeRequest {
+  string idempotency_key = 1;
+  int32 order_id = 2;
+  string currency = 3; // "EUR", "PLN", ...; empty means "EUR"
+  int32 amount_cents = 4;
+}
+
+message ChargeReply {
+  string payment_id = 1;
+}

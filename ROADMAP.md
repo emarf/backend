@@ -86,10 +86,12 @@ Each module = theory + tasks + automated checks. You write the code, I review it
 - The Outbox pattern, at-least-once delivery
 - 📁 `exercises/08-kafka`, checks in `api/test/kafka` (`pnpm test:kafka`)
 
-## Module 9. Microservices and gRPC (next)
+## Module 9. Microservices and gRPC (you are here)
 
 - RPC vs REST, Protobuf
 - Extract the payment service and talk to it over gRPC
+- Deadlines, retries, contract evolution, circuit breakers
+- 📁 `exercises/09-grpc`, checks in `api/test/grpc` (`pnpm test:grpc`)
 
 ## Module 10. Load (RPS)
 

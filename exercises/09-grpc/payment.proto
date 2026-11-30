@@ -1,0 +1,21 @@
+// The contract between the ticket app and the payment service. Both sides are generated from
+// this file, so it is the one place where the API is defined. Version 1, what runs today.
+syntax = "proto3";
+
+package payments.v1;
+
+service PaymentService {
+  // Charges one order once. The same idempotency_key always gets the same answer.
+  rpc Charge (ChargeRequest) returns (ChargeReply);
+}
+
+message ChargeRequest {
+  string idempotency_key = 1;
+  int32 order_id = 2;
+  int32 amount_cents = 3;
+  string note = 4; // free text for the receipt
+}
+
+message ChargeReply {
+  string payment_id = 1;
+}

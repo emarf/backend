@@ -13,10 +13,13 @@
     "test:perf": "jest --config test/jest-perf.json --runInBand",
     "test:concurrency": "jest --config test/jest-concurrency.json --runInBand",
     "test:redis": "jest --config test/jest-redis.json --runInBand",
-    "test:kafka": "jest --config test/jest-kafka.json --runInBand"
+    "test:kafka": "jest --config test/jest-kafka.json --runInBand",
+    "test:grpc": "jest --config test/jest-grpc.json --runInBand"
   },
   "dependencies": {
     "@confluentinc/kafka-javascript": "1.11.0",
+    "@grpc/grpc-js": "1.14.7",
+    "@grpc/proto-loader": "0.8.1",
     "@nestjs/common": "11.2.7",
     "@nestjs/core": "11.2.7",
     "@nestjs/platform-express": "11.2.7",
