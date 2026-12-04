@@ -1,6 +1,6 @@
 SET client_min_messages = warning;
 
--- Lab tables for modules 6 and 8. They live in their own schema `lab`, outside `public`,
+-- Lab tables for modules 6, 8 and 10. They live in their own schema `lab`, outside `public`,
 -- so Prisma does not see them and `prisma migrate dev` never asks to drop them.
 -- Safe to run again: it only creates what is missing.
 -- Money is stored in integer cents: no rounding, and pg returns a JS number, not a string.
@@ -64,6 +64,14 @@ CREATE TABLE IF NOT EXISTS lab.emails (
     order_id    integer     NOT NULL REFERENCES public.orders (id),
     kind        text        NOT NULL,
     created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+-- Module 10, 04: an order at the checkout, paid through a slow payment provider
+CREATE TABLE IF NOT EXISTS lab.checkouts (
+    id            serial  PRIMARY KEY,
+    amount_cents  integer NOT NULL CHECK (amount_cents > 0),
+    status        text    NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid')),
+    charge_id     text
 );
 
 -- A few rows to play with in psql (the tests make their own)

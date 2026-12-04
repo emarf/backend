@@ -14,7 +14,8 @@
     "test:concurrency": "jest --config test/jest-concurrency.json --runInBand",
     "test:redis": "jest --config test/jest-redis.json --runInBand",
     "test:kafka": "jest --config test/jest-kafka.json --runInBand",
-    "test:grpc": "jest --config test/jest-grpc.json --runInBand"
+    "test:grpc": "jest --config test/jest-grpc.json --runInBand",
+    "test:load": "jest --config test/jest-load.json --runInBand"
   },
   "dependencies": {
     "@confluentinc/kafka-javascript": "1.11.0",

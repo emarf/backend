@@ -112,6 +112,7 @@ module's questions from there, out loud, in English.
 - Load testing with k6
 - Metrics: RPS, latency p50/p95/p99
 - Find the bottleneck and remove it
+- 📁 `exercises/10-load`, checks in `api/test/load` (`pnpm test:load`)
 
 ## Module 11. Docker Compose → Kubernetes
 
