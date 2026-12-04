@@ -90,14 +90,14 @@ module's questions from there, out loud, in English.
 - The Outbox pattern, at-least-once delivery
 - 📁 `exercises/08-kafka`, checks in `api/test/kafka` (`pnpm test:kafka`)
 
-## Module 9. Microservices and gRPC (you are here)
+## Module 9. Microservices and gRPC ✅
 
 - RPC vs REST, Protobuf
 - Extract the payment service and talk to it over gRPC
 - Deadlines, retries, contract evolution, circuit breakers
 - 📁 `exercises/09-grpc`, checks in `api/test/grpc` (`pnpm test:grpc`)
 
-## Review 3. Interview gaps
+## Review 3. Interview gaps (next)
 
 - Postgres under the hood: MVCC, `VACUUM`, `ANALYZE` and stale statistics, autovacuum per table
 - Join algorithms (nested loop, hash, merge), and how to make less data go into a join
