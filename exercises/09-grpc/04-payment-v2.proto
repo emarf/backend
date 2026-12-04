@@ -12,8 +12,11 @@ service PaymentService {
 message ChargeRequest {
   string idempotency_key = 1;
   int32 order_id = 2;
-  string currency = 3; // "EUR", "PLN", ...; empty means "EUR"
-  int32 amount_cents = 4;
+  int32 amount_cents = 3;
+  string currency = 5; // "EUR", "PLN", ...; empty means "EUR"
+
+  reserved 4;
+  reserved "note";
 }
 
 message ChargeReply {
