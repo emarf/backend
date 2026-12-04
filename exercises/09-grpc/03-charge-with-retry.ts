@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import { charge } from './02-charge';
-import type { ChargeReply, PaymentClient } from './grpc';
+import { grpc, type ChargeReply, type PaymentClient } from './grpc';
 
 type RetryOptions = {
   attempts?: number;
@@ -20,16 +20,30 @@ export async function chargeWithRetry(
   { attempts = 3, timeoutMs = 1000, sleep = wait }: RetryOptions = {},
 ): Promise<ChargeReply> {
   let lastError: unknown;
+  const idempotencyKey = randomUUID();
+
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
-      const idempotencyKey = randomUUID();
       return await charge(
         client,
         { idempotencyKey, orderId, amountCents },
         timeoutMs,
       );
     } catch (error) {
-      lastError = error;
+      const code = (error as grpc.ServiceError).code;
+
+      if (
+        code === grpc.status.UNAVAILABLE ||
+        code === grpc.status.DEADLINE_EXCEEDED
+      ) {
+        lastError = error;
+
+        if (attempt !== attempts) {
+          await sleep(2 ** attempt * 100 * (0.8 + Math.random() * 0.4)); // sleep + jitter
+        }
+      } else {
+        throw error;
+      }
     }
   }
   throw lastError;
