@@ -29,7 +29,31 @@ export function createBreaker({
   cooldownMs = 10_000,
   now = Date.now,
 }: BreakerOptions = {}) {
+  let failure = 0;
+  let openedAt: number | null = null;
+
   return async function run<T>(fn: () => Promise<T>): Promise<T> {
-    return fn();
+    if (openedAt !== null && now() - openedAt < cooldownMs) {
+      throw new CircuitOpenError();
+    }
+
+    try {
+      const result = await fn();
+      failure = 0;
+      openedAt = null;
+      return result;
+    } catch (error) {
+      const code = (error as grpc.ServiceError).code;
+
+      if (SERVICE_FAILURES.includes(code)) {
+        failure += 1;
+      }
+
+      if (failure >= failureThreshold) {
+        openedAt = now();
+      }
+
+      throw error;
+    }
   };
 }
