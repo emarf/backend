@@ -9,8 +9,10 @@ export function charge(
   timeoutMs = 1000,
 ): Promise<ChargeReply> {
   return new Promise((resolve, reject) => {
-    client.charge(request, {}, (error, reply) =>
-      error ? reject(error) : resolve(reply!),
+    client.charge(
+      request,
+      { deadline: Date.now() + timeoutMs },
+      (error, reply) => (error ? reject(error) : resolve(reply!)),
     );
   });
 }
