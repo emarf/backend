@@ -113,17 +113,22 @@ describe('09 · 03 Retries', () => {
     ]);
     service = await startService(fake.handler);
     const pauses: number[] = [];
+    const callsBeforePause: number[] = [];
 
     await within(
       chargeWithRetry(service.client, 1, 5000, {
         attempts: 4,
-        sleep: async (ms) => void pauses.push(ms),
+        sleep: async (ms) => {
+          pauses.push(ms);
+          callsBeforePause.push(fake.keys.length);
+        },
       }),
       5000,
     );
 
-    expect(pauses).toHaveLength(3); // before the 2nd, the 3rd and the 4th call, not before the 1st
-    expect(pauses[0]).toBeGreaterThan(0);
+    // after the 1st, the 2nd and the 3rd call: never before the 1st, never after the last
+    expect(callsBeforePause).toEqual([1, 2, 3]);
+    expect(pauses[0]).toBeGreaterThanOrEqual(50); // long enough for a service to come back
     expect(pauses[1]).toBeGreaterThan(pauses[0]);
     expect(pauses[2]).toBeGreaterThan(pauses[1]);
   });

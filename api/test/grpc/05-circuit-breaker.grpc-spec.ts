@@ -43,37 +43,43 @@ describe('09 · 05 Circuit breaker', () => {
   });
 
   it('3 failures in a row open it: the next call fails at once and never runs', async () => {
-    for (let i = 0; i < 3; i++) await fails(down());
+    for (let i = 0; i < 3; i++) expect(await fails(down())).toBe('failed');
 
+    expect(await fails(ok())).toBe('open');
+    expect(await fails(ok())).toBe('open'); // and stays open, however often you call
     expect(await fails(ok())).toBe('open');
     expect(calls).toBe(3);
   });
 
   it('a success resets the count: failures must be in a row', async () => {
-    await fails(down());
-    await fails(down());
-    await ok();
-    await fails(down());
-    await fails(down());
-
+    expect(await fails(down())).toBe('failed');
+    expect(await fails(down())).toBe('failed');
     expect(await fails(ok())).toBe('resolved');
+    expect(await fails(down())).toBe('failed');
+    expect(await fails(down())).toBe('failed');
+    expect(await fails(ok())).toBe('resolved');
+    expect(calls).toBe(6);
   });
 
   it('the caller’s own errors (INVALID_ARGUMENT) do not count', async () => {
-    for (let i = 0; i < 5; i++) await fails(invalid());
+    for (let i = 0; i < 5; i++) expect(await fails(invalid())).toBe('failed');
 
     expect(await fails(ok())).toBe('resolved');
+    expect(calls).toBe(6);
   });
 
   it('after the cooldown, a trial call goes through; success closes it', async () => {
     for (let i = 0; i < 3; i++) await fails(down());
+    time = 500;
+    expect(await fails(ok())).toBe('open');
     time = 999;
     expect(await fails(ok())).toBe('open');
 
     time = 1000;
     expect(await fails(ok())).toBe('resolved');
+    expect(await fails(down())).toBe('failed'); // closed again: one failure does not open it
     expect(await fails(ok())).toBe('resolved');
-    expect(calls).toBe(5);
+    expect(calls).toBe(6);
   });
 
   it('the trial call fails: open again for a whole new cooldown', async () => {
