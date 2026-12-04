@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ChargeHandler } from './grpc';
+import { grpc, type ChargeHandler } from './grpc';
 
 export type Order = { amountCents: number; status: 'pending' | 'paid' };
 
@@ -12,16 +12,34 @@ export function createChargeHandler(orders: Map<number, Order>): ChargeHandler {
 
   return (call, callback) => {
     const { idempotencyKey, orderId, amountCents } = call.request;
+
+    if (!idempotencyKey) {
+      return callback({
+        code: grpc.status.INVALID_ARGUMENT,
+        details: 'idempotency_key is required',
+      });
+    }
+
     const done = payments.get(idempotencyKey);
     if (done) return callback(null, { paymentId: done });
 
     const order = orders.get(orderId);
-    if (!order) return callback(new Error(`order ${orderId} not found`));
+    if (!order)
+      return callback({
+        code: grpc.status.NOT_FOUND,
+        details: `order ${orderId} not found`,
+      });
     if (order.status !== 'pending') {
-      return callback(new Error(`order ${orderId} is already paid`));
+      return callback({
+        code: grpc.status.FAILED_PRECONDITION,
+        details: `order ${orderId} is already paid`,
+      });
     }
     if (amountCents !== order.amountCents) {
-      return callback(new Error(`amount must be ${order.amountCents}`));
+      return callback({
+        code: grpc.status.INVALID_ARGUMENT,
+        details: `amount must be ${order.amountCents}`,
+      });
     }
 
     order.status = 'paid';
