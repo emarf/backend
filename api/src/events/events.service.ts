@@ -4,6 +4,7 @@ import { EventsPage } from './dto/event.dto';
 import { ListEventsQuery } from './dto/list-events-query.dto';
 import { toEventDto } from './utils/toEventDto';
 import { buildWhere } from './utils/buildWhere';
+import { createCachedLoader } from '../common/cached-loader';
 
 export interface RawEvent {
   id: number;
@@ -38,6 +39,23 @@ interface RawEventAvailability {
 export class EventsService {
   constructor(private readonly db: Pool) {}
 
+  private readonly countTotal = createCachedLoader(
+    async (key: string) => {
+      const filters = JSON.parse(key);
+      const { values, where } = buildWhere(filters);
+
+      const { rows } = await this.db.query<{ total: number }>(
+        `select count(*)::int as total from events e
+      join venues v on e.venue_id = v.id
+      ${where}`,
+        values,
+      );
+
+      return rows[0].total;
+    },
+    { ttlMs: 30000 },
+  );
+
   async findAll({
     limit,
     offset,
@@ -50,14 +68,6 @@ export class EventsService {
       city,
       minPrice,
     });
-
-    const total = await this.db.query<{ total: number }>(
-      `select count(*)::int as total from events e
-      join venues v
-      on e.venue_id = v.id
-      ${where ? where : ''}`,
-      [...values],
-    );
 
     const { rows } = await this.db.query<RawEvent>(
       `
@@ -73,7 +83,12 @@ export class EventsService {
       [...values, limit, offset],
     );
 
-    return { items: rows.map(toEventDto), total: total.rows[0].total };
+    return {
+      items: rows.map(toEventDto),
+      total: await this.countTotal(
+        JSON.stringify({ category, city, minPrice }),
+      ),
+    };
   }
 
   async findOne(id: number) {
