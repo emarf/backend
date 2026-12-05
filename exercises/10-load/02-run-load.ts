@@ -26,15 +26,22 @@ export async function runLoad({
   const started = performance.now();
   const endAt = started + durationMs;
 
-  while (performance.now() < endAt) {
-    const sent = performance.now();
-    try {
-      await fetch(url);
-    } catch {
-      errors += 1;
+  const handleFetch = async () => {
+    while (performance.now() < endAt) {
+      const sent = performance.now();
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          errors += 1;
+        }
+      } catch {
+        errors += 1;
+      }
+      latencies.push(performance.now() - sent);
     }
-    latencies.push(performance.now() - sent);
-  }
+  };
+
+  await Promise.all(Array.from({ length: concurrency }, handleFetch));
 
   const seconds = (performance.now() - started) / 1000;
   return {

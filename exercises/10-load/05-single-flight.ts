@@ -12,14 +12,19 @@ export function createCachedLoader<T>(
   load: (key: string) => Promise<T>,
   { ttlMs = 1000, now = Date.now }: LoaderOptions = {},
 ) {
-  const cache = new Map<string, { value: T; expiresAt: number }>();
+  const cache = new Map<string, { value: Promise<T>; expiresAt: number }>();
 
-  return async function get(key: string): Promise<T> {
+  return function get(key: string): Promise<T> {
     const hit = cache.get(key);
-    if (hit && hit.expiresAt > now()) return hit.value;
+    if (hit && hit.expiresAt > now()) {
+      return hit.value;
+    }
 
-    const value = await load(key);
+    const value = load(key);
     cache.set(key, { value, expiresAt: now() + ttlMs });
+
+    value.catch(() => cache.delete(key));
+
     return value;
   };
 }

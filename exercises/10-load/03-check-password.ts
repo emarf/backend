@@ -1,4 +1,7 @@
-import { scryptSync, timingSafeEqual } from 'node:crypto';
+import { scrypt, timingSafeEqual } from 'node:crypto';
+import { promisify } from 'node:util';
+
+const promisifiedScrypt = promisify(scrypt);
 
 export type StoredPassword = { salt: Buffer; hash: Buffer };
 
@@ -9,6 +12,10 @@ export async function checkPassword(
   password: string,
   stored: StoredPassword,
 ): Promise<boolean> {
-  const hash = scryptSync(password, stored.salt, stored.hash.length);
+  const hash = (await promisifiedScrypt(
+    password,
+    stored.salt,
+    stored.hash.length,
+  )) as Buffer;
   return timingSafeEqual(hash, stored.hash);
 }
