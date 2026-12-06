@@ -368,3 +368,31 @@ breaker, now all ✅ after polishing.
 Skipped: liveness vs readiness (module 11 not done yet). JWT vs sessions went 🟡 → ✅: name
 stateless vs stateful, store refresh tokens and delete them on a ban, and give a reason for the
 choice.
+
+## 7. System design, 2026-12-06: ticket sales for a stadium (unfinished)
+
+> 60,000 seats, 500,000 people at 10:00, a seat map, a 10-minute hold, payment by Stripe, a
+> ticket by email.
+
+Done so far, with the answer to give:
+
+- **Questions first.** Scope (only buying, no refunds), the hold time, a ticket limit, how fresh
+  the map must be, what is worse (downtime or a seat sold twice: the second), payments in-house
+  or Stripe. Missed: bots and fairness.
+- **Estimates.** 500,000 people refreshing every 5 s ≈ 100,000 reads/s of the map. At most
+  60,000 sales. Two different problems: read volume, and write contention on hot seats.
+- **Reads.** The map is the same for everyone and may be a second stale: CDN with
+  `max-age=1` → API memory with single flight → about 10 queries/s to Postgres. A stale map
+  never sells a seat twice: the hold checks real data. Polling over SSE here: simpler, and a
+  second of delay is allowed.
+- **Holds.** In Postgres, one conditional update, no cron:
+  `UPDATE seats SET status = 'held', held_by = $2, held_until = now() + interval '10 minutes'
+  WHERE id = $1 AND (status = 'free' OR (status = 'held' AND held_until < now()))`.
+  One winner, nobody waits (`FOR UPDATE` would queue everyone on a hot row). Redis `SET NX EX`
+  only if the write rate outgrows Postgres; the sale stays in Postgres either way.
+- **Payment.** The Stripe session expires with the hold. The webhook marks the seat sold only
+  `WHERE status = 'held' AND held_by = $2`; zero rows means refund. The Stripe event id is a
+  primary key in the same transaction, a duplicate gets 200; verify the signature.
+
+Next time: bots and a waiting room, sending 60,000 ticket emails (a queue), then the whole
+design said out loud in ten minutes.
