@@ -15,12 +15,10 @@
     "test:redis": "jest --config test/jest-redis.json --runInBand",
     "test:kafka": "jest --config test/jest-kafka.json --runInBand",
     "test:grpc": "jest --config test/jest-grpc.json --runInBand",
-    "test:load": "jest --config test/jest-load.json --runInBand"
+    "test:load": "jest --config test/jest-load.json --runInBand",
+    "test:deploy": "jest --config test/jest-deploy.json --runInBand"
   },
   "dependencies": {
-    "@confluentinc/kafka-javascript": "1.11.0",
-    "@grpc/grpc-js": "1.14.7",
-    "@grpc/proto-loader": "0.8.1",
     "@nestjs/common": "11.2.7",
     "@nestjs/core": "11.2.7",
     "@nestjs/platform-express": "11.2.7",
@@ -30,11 +28,13 @@
     "class-validator": "0.15.1",
     "cookie-parser": "1.4.7",
     "pg": "8.16.3",
-    "redis": "6.3.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"
   },
   "devDependencies": {
+    "@confluentinc/kafka-javascript": "1.11.0",
+    "@grpc/grpc-js": "1.14.7",
+    "@grpc/proto-loader": "0.8.1",
     "@nestjs/cli": "11.0.24",
     "@nestjs/schematics": "11.0.9",
     "@nestjs/testing": "11.2.7",
@@ -46,8 +46,10 @@
     "@types/supertest": "7.2.1",
     "jest": "30.5.2",
     "prisma": "7.10.1",
+    "redis": "6.3.1",
     "supertest": "7.3.1",
     "ts-jest": "29.4.14",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "yaml": "2.9.1"
   }
 }
