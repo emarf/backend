@@ -387,7 +387,7 @@ Done so far, with the answer to give:
   second of delay is allowed.
 - **Holds.** In Postgres, one conditional update, no cron:
   `UPDATE seats SET status = 'held', held_by = $2, held_until = now() + interval '10 minutes'
-  WHERE id = $1 AND (status = 'free' OR (status = 'held' AND held_until < now()))`.
+WHERE id = $1 AND (status = 'free' OR (status = 'held' AND held_until < now()))`.
   One winner, nobody waits (`FOR UPDATE` would queue everyone on a hot row). Redis `SET NX EX`
   only if the write rate outgrows Postgres; the sale stays in Postgres either way.
 - **Payment.** The Stripe session expires with the hold. The webhook marks the seat sold only
