@@ -1,0 +1,9 @@
+# Settings that are not secret. The pods read them as environment variables
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tickets-api
+data:
+  # The Postgres from docker compose, on your Mac. host.docker.internal is how a pod in Docker
+  # Desktop's Kubernetes reaches the host
+  DATABASE_URL: postgres://app:app@host.docker.internal:5432/tickets

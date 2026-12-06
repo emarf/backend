@@ -26,6 +26,7 @@
     "test:kafka": "pnpm --filter tickets-api test:kafka",
     "test:grpc": "pnpm --filter tickets-api test:grpc",
     "test:load": "pnpm --filter tickets-api test:load",
+    "test:deploy": "pnpm --filter tickets-api test:deploy",
     "format": "prettier --write \"api/**/*.ts\" \"tools/**/*.ts\"",
     "format:check": "prettier --check \"api/**/*.ts\" \"tools/**/*.ts\""
   },

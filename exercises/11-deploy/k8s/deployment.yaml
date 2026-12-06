@@ -1,0 +1,29 @@
+# Task 05. A Deployment keeps N copies (pods) of the API running: it starts them, restarts
+# them when they die, and replaces them one by one on a new version
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tickets-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tickets-api
+  template:
+    metadata:
+      labels:
+        app: tickets-api
+    spec:
+      containers:
+        - name: api
+          image: tickets-api:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: tickets-api
+                  key: DATABASE_URL
+            - name: JWT_SECRET
+              value: super-secret-jwt-key

@@ -107,7 +107,7 @@ module's questions from there, out loud, in English.
 - RabbitMQ next to Kafka: a queue vs a log
 - The list grows with every practice round: the ⚠️ entries in `interview/questions.md`
 
-## Module 10. Load (RPS)
+## Module 10. Load (RPS) ✅
 
 - Load testing with k6
 - Metrics: RPS, latency p50/p95/p99
@@ -120,6 +120,7 @@ module's questions from there, out loud, in English.
 - The whole stack in compose: api + postgres + redis + kafka
 - Kubernetes locally: Pod, Deployment, Service, ConfigMap, Secret
 - Horizontal scaling
+- 📁 `exercises/11-deploy`, checks in `api/test/deploy` (`pnpm test:deploy`)
 
 ## Module 12. Deployment and observability
 

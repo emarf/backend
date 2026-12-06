@@ -1,0 +1,14 @@
+# One stable address for all the API pods. Pods come and go with new IPs; the Service finds
+# them by label and spreads the requests between the ready ones
+apiVersion: v1
+kind: Service
+metadata:
+  name: tickets-api
+spec:
+  type: NodePort
+  selector:
+    app: tickets
+  ports:
+    - port: 3000
+      targetPort: 3000
+      nodePort: 30080 # localhost:30080 on your Mac

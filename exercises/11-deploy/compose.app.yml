@@ -1,0 +1,16 @@
+# Task 04. The API next to the databases from docker-compose.yml. Run both files together:
+#   docker compose -f docker-compose.yml -f exercises/11-deploy/compose.app.yml up --build api
+# It starts. Then the API cannot reach Postgres, comes up before the database is ready, keeps
+# a secret in git, and nobody notices when it hangs.
+services:
+  api:
+    build:
+      context: . # paths here are relative to the first file, docker-compose.yml
+      dockerfile: exercises/11-deploy/Dockerfile
+    ports:
+      - '3000:3000'
+    environment:
+      DATABASE_URL: postgres://app:app@localhost:5432/tickets
+      JWT_SECRET: super-secret-jwt-key
+    depends_on:
+      - postgres
