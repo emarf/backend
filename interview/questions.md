@@ -313,3 +313,58 @@ three days, then the 🟡.
 > the time goes: `pg_stat_activity`, `EXPLAIN ANALYZE`, event loop delay, pool wait time.
 
 _Practised: 2026-12-05. Score: ✅ 1, 🟡 13, ❌ 6._
+
+## 6. Mock interview, 2026-12-06: answers polished until ✅
+
+Each answer was reworked in rounds until it was interview-ready. The marks show where it
+started. Re-asked ❌ from the diagnostic: outbox, Kafka order, cache-aside, deadlock, circuit
+breaker, now all ✅ after polishing.
+
+### What is the event loop, why can one thread serve thousands of connections, what breaks it? · Node · 🟡 → ✅
+
+> Node runs JavaScript on one thread. The event loop takes the callbacks of operations that have
+> finished (a database response, a timer) from its queues and runs them one at a time. Node never
+> waits for I/O itself: network I/O is handed to the operating system, files, DNS and crypto to
+> libuv's thread pool, and the thread serves other requests meanwhile. Synchronous CPU work (a
+> sync hash, a big `JSON.parse`) blocks everything, so it goes to async APIs or `worker_threads`.
+> One process uses one core, so production runs several processes behind a load balancer.
+
+### Microtasks vs macrotasks: `setTimeout`, a promise, `nextTick`, `console.log` · Node · 🟡 → ✅
+
+> After the synchronous code, Node empties the `nextTick` queue, then the promise queue
+> completely, then takes the next macrotask (timers, I/O, `setImmediate`). So: sync, nextTick,
+> promise, timeout. A recursive `nextTick` or promise chain starves the loop; `setImmediate`
+> yields.
+
+### NestJS: modules, controllers, providers, and DI · Nest · 🟡 → ✅
+
+> A module groups controllers and providers, and exports a provider for other modules that import
+> it. Controllers are thin: read the request, call a service, return the response. Services hold
+> the business logic and data access, so they are testable and reusable from queues or cron. A
+> class declares its dependencies in the constructor, and the container creates and passes them
+> in, as singletons by default: one shared pool, and mocks in tests.
+
+### NestJS request lifecycle · Nest · 🟡 → ✅
+
+> Middleware (raw request: cookies, CORS, logging) → guards (authentication and authorization,
+> 401/403) → interceptors before (timing, caching) → pipes (validate and transform input, 400) →
+> the handler → interceptors after (map the response). Exception filters turn an error thrown at
+> any step into a response.
+
+### From one instance to ten: what must be true, what breaks? · scaling · ❌ → ✅
+
+> The app must be stateless. In-memory cache, rate limits and sessions move to Redis, files to
+> object storage. Pools × instances must fit `max_connections` (or PgBouncer). Timers inside the
+> app run ten times: a single worker, a CronJob or a Redis lock. Health checks and graceful
+> shutdown so the balancer only routes to ready instances.
+
+### Why is `OFFSET` slow on deep pages, and what instead? · Postgres · 🟡 → ✅
+
+> The database reads and throws away all skipped rows, and new rows shift pages (duplicates,
+> misses). A cursor: the client sends the last `(created_at, id)`, the query takes
+> `WHERE (created_at, id) < ($1, $2) ORDER BY ... LIMIT 20`, and an index on `(created_at, id)`
+> seeks straight there. `id` breaks ties. Trade-off: no jump to page 500, usually no total.
+
+Skipped: liveness vs readiness (module 11 not done yet). JWT vs sessions went 🟡 → ✅: name
+stateless vs stateful, store refresh tokens and delete them on a ban, and give a reason for the
+choice.
