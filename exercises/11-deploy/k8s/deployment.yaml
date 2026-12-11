@@ -5,7 +5,7 @@ kind: Deployment
 metadata:
   name: tickets-api
 spec:
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app: tickets-api
@@ -16,7 +16,8 @@ spec:
     spec:
       containers:
         - name: api
-          image: tickets-api:latest
+          image: tickets-api:1
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
           env:
@@ -26,4 +27,22 @@ spec:
                   name: tickets-api
                   key: DATABASE_URL
             - name: JWT_SECRET
-              value: super-secret-jwt-key
+              valueFrom:
+                secretKeyRef:
+                  name: tickets-api
+                  key: JWT_SECRET
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 3000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

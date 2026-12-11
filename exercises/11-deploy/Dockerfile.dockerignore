@@ -1,0 +1,10 @@
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!api
+
+api/node_modules
+api/dist
+api/test
+api/request.http

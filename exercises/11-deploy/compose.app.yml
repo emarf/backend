@@ -10,7 +10,19 @@ services:
     ports:
       - '3000:3000'
     environment:
-      DATABASE_URL: postgres://app:app@localhost:5432/tickets
-      JWT_SECRET: super-secret-jwt-key
+      DATABASE_URL: postgres://app:app@postgres:5432/tickets
+      JWT_SECRET: ${JWT_SECRET}
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'fetch("http://localhost:3000/health").then((res) => process.exit(res.ok ? 0 : 1)).catch(()=>process.exit(1))',
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5

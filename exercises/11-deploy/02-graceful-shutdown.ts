@@ -26,5 +26,13 @@ server.listen(PORT, () => console.log(`listening on ${PORT}`));
 
 process.on('SIGTERM', () => {
   console.log('SIGTERM received');
-  process.exit(0);
+
+  server.close(async () => {
+    await pool.end();
+    process.exit(0);
+  });
+
+  setTimeout(() => {
+    process.exit(1);
+  }, 10000);
 });
