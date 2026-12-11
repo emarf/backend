@@ -365,7 +365,7 @@ breaker, now all ✅ after polishing.
 > `WHERE (created_at, id) < ($1, $2) ORDER BY ... LIMIT 20`, and an index on `(created_at, id)`
 > seeks straight there. `id` breaks ties. Trade-off: no jump to page 500, usually no total.
 
-Skipped: liveness vs readiness (module 11 not done yet). JWT vs sessions went 🟡 → ✅: name
+Skipped: liveness vs readiness (module 11 not done yet; now in section 8). JWT vs sessions went 🟡 → ✅: name
 stateless vs stateful, store refresh tokens and delete them on a ban, and give a reason for the
 choice.
 
@@ -396,3 +396,77 @@ WHERE id = $1 AND (status = 'free' OR (status = 'held' AND held_until < now()))`
 
 Next time: bots and a waiting room, sending 60,000 ticket emails (a queue), then the whole
 design said out loud in ten minutes.
+
+## 8. Module 11: deploy, with two stories from the lab (2026-12-11)
+
+Not asked in a mock yet. The two stories are real: say the numbers.
+
+### Story: a bug you found · 📚 module 11
+
+> I tested a database outage on Kubernetes. Readiness was correct, the pods went not-ready, but
+> they also restarted with an error. `kubectl logs --previous` showed an unhandled `'error'`
+> event from the `pg` pool: on shutdown Postgres closes idle connections, the pool emits
+> `'error'`, and an EventEmitter with no error listener crashes Node. I added a listener that
+> logs it; the pool drops the dead connection and reconnects by itself. I repeated the test:
+> not-ready during the outage, ready again after, zero restarts.
+
+Rule behind it: every long-lived EventEmitter (pool, socket, stream, Kafka client) needs an
+`'error'` listener.
+
+### Story: scaling, and why it was not linear · 📚 modules 10–11
+
+> The k6 script from module 10 against the API on Kubernetes in Docker Desktop, 50 users. One pod
+> with a 500m CPU limit: 2,300 RPS, p95 64 ms. Three pods: 5,400 RPS, ×2.35, not ×3, because the
+> pods, k6 and Postgres shared one laptop and each pod had its own in-memory cache. One pod with a
+> full core: 4,300 RPS and p95 halved, so the limit was the bottleneck (CPU throttling). Laptop
+> numbers show ratios, not real capacity.
+
+### Liveness vs readiness · 📚 module 11
+
+> Liveness: is the process stuck? If not, Kubernetes restarts it, so it checks no dependencies.
+> Readiness: can it take traffic now? If not, the Service stops routing to it, nobody restarts
+> it; it checks the database. Database in liveness means a database outage restarts every pod in
+> a loop, and restarts do not fix the database. A startup probe covers slow boots.
+
+### Graceful shutdown · 📚 module 11
+
+> On SIGTERM: stop accepting connections (`server.close`), let requests in flight finish, then
+> close the pool and exit 0. A safety timer exits 1 before the grace period ends and SIGKILL
+> comes. In production, wait a few seconds first: the Service removes the pod with a delay.
+
+### How do you build a Node image? · 📚 module 11
+
+> Multi-stage: build with all dependencies, run from a slim stage with production dependencies
+> and `dist` only. A `.dockerignore` (allowlist) keeps `.env`, `.git` and local `node_modules`
+> out. Copy the lockfile and install before copying the code, so a code change reuses the
+> dependency layer. A non-root user. `CMD ["node", "dist/main.js"]` in exec form, so node is
+> PID 1 and gets SIGTERM; a shell or `pnpm` in between does not pass it on. In the lab:
+> 794 MB → 114 MB.
+
+### Compose: how does the API find Postgres, and wait for it? · 📚 module 11
+
+> `localhost` in a container is the container itself; services on one compose network reach each
+> other by service name (`postgres:5432`). `depends_on` only orders the start: use
+> `condition: service_healthy` with the database healthcheck. It does not help if the database
+> dies later; readiness and reconnects do. Secrets come from the environment (`${JWT_SECRET}`),
+> never from a file in git.
+
+### Requests vs limits, and why memory kills but CPU slows · 📚 module 11
+
+> The scheduler places a pod by its requests. Over the CPU limit the container is throttled:
+> CPU is time and can be shared out. Over the memory limit it is OOMKilled: memory already in
+> use cannot be taken back. One Node process uses about one core for JavaScript, so scale Node
+> by pod count, not by a bigger CPU limit.
+
+### Why 3 replicas, and how does a rolling update avoid downtime? · 📚 module 11
+
+> One replica means downtime on every crash, deploy or node drain. Two can both be gone at once
+> (one updating, one crashed); three keep one. A rolling update starts new pods and removes old
+> ones only after the new ones are ready, so readiness is what makes it zero-downtime. The old
+> ReplicaSet stays for `kubectl rollout undo`.
+
+### Secrets in Kubernetes · 📚 module 11 · ⚠️ vaults
+
+> The manifest only names the Secret and key (`secretKeyRef`); the value lives in the cluster.
+> A Secret in git is still a leak: it is only base64. Sealed Secrets, External Secrets or a
+> vault.
