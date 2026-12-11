@@ -1,4 +1,10 @@
-import { Global, Inject, Module, OnApplicationShutdown } from '@nestjs/common';
+import {
+  Global,
+  Inject,
+  Logger,
+  Module,
+  OnApplicationShutdown,
+} from '@nestjs/common';
 import { Pool } from 'pg';
 import { PrismaService } from './prisma.service';
 
@@ -10,12 +16,19 @@ import { PrismaService } from './prisma.service';
     PrismaService,
     {
       provide: Pool,
-      useFactory: () =>
-        new Pool({
+      useFactory: () => {
+        const pool = new Pool({
           connectionString:
             process.env.DATABASE_URL ??
             'postgres://app:app@localhost:5432/tickets',
-        }),
+        });
+
+        pool.on('error', (error) => {
+          new Logger('Pool').error('Idle connection error', error);
+        });
+
+        return pool;
+      },
     },
   ],
   exports: [Pool, PrismaService],
