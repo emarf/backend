@@ -1,0 +1,26 @@
+# Task 05. A GitHub Actions workflow: on every change, install, run the tests, and deploy.
+# It lives here, not in .github/workflows, so it does not run until you fix it (lab 06).
+name: CI
+
+on: push
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install -g pnpm
+      - run: pnpm install
+      - run: pnpm --filter tickets-api exec prisma generate
+      - run: pnpm test:api
+
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./deploy.sh
+        env:
+          DEPLOY_TOKEN: ghp_8f2Kq0exampleTokenDoNotUse

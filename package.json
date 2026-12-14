@@ -27,6 +27,7 @@
     "test:grpc": "pnpm --filter tickets-api test:grpc",
     "test:load": "pnpm --filter tickets-api test:load",
     "test:deploy": "pnpm --filter tickets-api test:deploy",
+    "test:ops": "pnpm --filter tickets-api test:ops",
     "format": "prettier --write \"api/**/*.ts\" \"tools/**/*.ts\"",
     "format:check": "prettier --check \"api/**/*.ts\" \"tools/**/*.ts\""
   },

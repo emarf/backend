@@ -16,7 +16,8 @@
     "test:kafka": "jest --config test/jest-kafka.json --runInBand",
     "test:grpc": "jest --config test/jest-grpc.json --runInBand",
     "test:load": "jest --config test/jest-load.json --runInBand",
-    "test:deploy": "jest --config test/jest-deploy.json --runInBand"
+    "test:deploy": "jest --config test/jest-deploy.json --runInBand",
+    "test:ops": "jest --config test/jest-ops.json --runInBand"
   },
   "dependencies": {
     "@nestjs/common": "11.2.7",

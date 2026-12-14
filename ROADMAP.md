@@ -114,7 +114,7 @@ module's questions from there, out loud, in English.
 - Find the bottleneck and remove it
 - 📁 `exercises/10-load`, checks in `api/test/load` (`pnpm test:load`)
 
-## Module 11. Docker Compose → Kubernetes
+## Module 11. Docker Compose → Kubernetes ✅
 
 - Your own Dockerfile, multi-stage builds
 - The whole stack in compose: api + postgres + redis + kafka
@@ -122,8 +122,16 @@ module's questions from there, out loud, in English.
 - Horizontal scaling
 - 📁 `exercises/11-deploy`, checks in `api/test/deploy` (`pnpm test:deploy`)
 
-## Module 12. Deployment and observability
+## Module 12. Production: logs, metrics, config and CI
 
-- VPS, CI/CD with GitHub Actions
-- Logs, metrics, health checks
+- Structured JSON logs without secrets, a request id through `AsyncLocalStorage`
+- Prometheus metrics: histograms, labels and cardinality, RED and the golden signals
+- Config that fails fast at the start
+- CI with GitHub Actions: Postgres as a service, the lockfile, deploy only after green tests
+- Lab: the workflow on real GitHub, request ids and `/metrics` in the API
+- 📁 `exercises/12-ops`, checks in `api/test/ops` (`pnpm test:ops`)
+
+## After the course
+
+- A VPS (or Fly.io, Railway, Render), a domain with HTTPS
 - A site for real users: connect a React frontend to your own API — the full stack
