@@ -194,19 +194,19 @@ three days, then the 🟡.
 > `WHERE v.city = 'Berlin' GROUP BY v.name HAVING count(*) > 10`. Put every filter you can into
 > `WHERE`: less data goes into the grouping.
 
-### `LEFT JOIN` users to orders, then `WHERE o.status = 'paid'`: what happens? · 📚 module 1 · ❌
+### `LEFT JOIN` users to orders, then `WHERE o.status = 'paid'`: what happens? · 📚 module 1 · ❌ → ✅
 
 > The users with no orders disappear. For them `o.status` is `NULL`, `NULL = 'paid'` is not true,
 > so `WHERE` drops the row, and the `LEFT JOIN` silently becomes an inner join. Move the
 > condition into `ON`: `LEFT JOIN orders o ON o.user_id = u.id AND o.status = 'paid'`.
 
-### Why money is never a `float` · 📚 module 2 · 🟡
+### Why money is never a `float` · 📚 module 2 · 🟡 → ✅
 
 > Float is binary, and most decimal fractions have no exact binary form: `0.1 + 0.2` is
 > `0.30000000000000004`. The errors add up over many orders. Money is integer cents (exact,
 > fast) or `numeric` (exact decimal). In Node, `pg` returns `numeric` as a string.
 
-### The same seat must never be sold twice · 📚 module 2, module 6 · 🟡
+### The same seat must never be sold twice · 📚 module 2, module 6 · 🟡 → ✅
 
 > A unique constraint on `(event_id, seat)`, and 409 on a conflict. A check in code is
 > check-then-act: two requests both see the seat free and both insert, and with several API
@@ -220,33 +220,33 @@ three days, then the 🟡.
 > ten pools), easy tests (pass a fake), configuration in one place (`providers`, `exports`,
 > `imports`). Like React Context for a store.
 
-### Status codes: invalid body, not logged in, not your order, email taken · 📚 module 3, module 4 · 🟡
+### Status codes: invalid body, not logged in, not your order, email taken · 📚 module 3, module 4 · 🟡 → ✅
 
 > 400, 401 ("not authenticated", despite the name), 403 (or 404, so ids do not leak), and 409
 > Conflict for the taken email: the request is valid but clashes with the unique constraint.
 
-### How do you store passwords? Why not SHA-256, and what is a salt for? · 📚 module 4 · 🟡
+### How do you store passwords? Why not SHA-256, and what is a salt for? · 📚 module 4 · 🟡 → ✅
 
 > A slow hash on purpose (scrypt, bcrypt, argon2): SHA-256 is fast, a GPU does billions per
 > second. A random salt per user, stored with the hash, so the same password gives different
 > hashes and precomputed tables are useless. Compare with `timingSafeEqual`; the same 401 for a
 > wrong email and a wrong password.
 
-### JWT vs sessions, and logout or ban with JWT · 📚 module 4 · 🟡
+### JWT vs sessions, and logout or ban with JWT · 📚 module 4 · 🟡 → ✅
 
 > Sessions are stateful: looked up on every request, revoked instantly. JWT is stateless: only the
 > signature is checked, so it cannot be revoked before it expires. Short access tokens (5–15
 > min), refresh tokens stored in the database and deleted on a ban; a denylist in Redis for an
 > instant ban, at the cost of a lookup again.
 
-### What is an index, what does it cost, when not to add one? · 📚 module 5 · 🟡
+### What is an index, what does it cost, when not to add one? · 📚 module 5 · 🟡 → ✅
 
 > A separate sorted structure, usually a B-tree: about 20 steps for a million rows instead of a
 > Seq Scan. Every insert, and every update of an indexed column, writes to each index, plus disk
 > space. Not for small tables, low-cardinality columns like `status` (a partial index instead),
 > write-heavy tables. Decide with `EXPLAIN ANALYZE`.
 
-### The N+1 problem · 📚 module 5 · 🟡
+### The N+1 problem · 📚 module 5 · 🟡 → ✅
 
 > One query for a list, then one per item: 50 orders, then the tickets of each, 51 round trips.
 > Fix with a `JOIN`, or two queries with `WHERE order_id = ANY($1)` grouped in code (Prisma
@@ -258,37 +258,37 @@ three days, then the 🟡.
 > (`balance = balance + 50`), `SELECT ... FOR UPDATE` in a transaction, or a `version` column and
 > retry on zero rows updated. The same mechanisms answer every "two requests change one row".
 
-### Two transfers A→B and B→A at once, both with `FOR UPDATE` · 📚 module 6 · ❌
+### Two transfers A→B and B→A at once, both with `FOR UPDATE` · 📚 module 6 · ❌ → ✅
 
 > A deadlock: each holds one row and waits for the other. Postgres aborts one after about a
 > second. Lock rows in a fixed order (`ORDER BY id FOR UPDATE`), and retry on a deadlock error.
 
-### A payment request times out and the client retries · 📚 module 6, module 9 · 🟡
+### A payment request times out and the client retries · 📚 module 6, module 9 · 🟡 → ✅
 
 > An idempotency key, made by the client once, sent again on every retry. Stored with a unique
 > constraint and the result: a retry gets the saved result. 409 while the first is still
 > running, 422 for the same key with another body. Pass the key to the provider too.
 
-### Cache-aside, and keeping a changed title out of the cache · 📚 module 7 · ❌
+### Cache-aside, and keeping a changed title out of the cache · 📚 module 7 · ❌ → ✅
 
 > Read: cache, on a miss the database, then set with a TTL. Write: update the database, then
 > delete the key, after the commit. Delete, not set: concurrent setters can leave a stale value
 > forever. The TTL is the safety net. Single flight for hot keys.
 
-### Hold a seat for 10 minutes · 📚 module 7 · 🟡
+### Hold a seat for 10 minutes · 📚 module 7 · 🟡 → ✅
 
 > `SET hold:event:7:seat:42 <userId> NX EX 600`. `NX`: only one user gets `OK`. `EX`: Redis
 > deletes it itself. The user id as the value, so only the holder can release or pay. The sale
 > itself still goes to Postgres with the unique constraint.
 
-### Save an order and send `order.paid`: why not one after the other? · 📚 module 8 · ❌
+### Save an order and send `order.paid`: why not one after the other? · 📚 module 8 · ❌ → ✅
 
 > No transaction spans Postgres and Kafka: a crash between them loses the event, or announces a
 > payment that never happened. Outbox: the event goes into an `outbox` table in the same
 > transaction; a relay sends unsent rows and marks them. At-least-once, so the consumer is
 > idempotent (`processed_events`).
 
-### How does Kafka keep the order of one order's events, and what breaks it? · 📚 module 8 · ❌
+### How does Kafka keep the order of one order's events, and what breaks it? · 📚 module 8 · ❌ → ✅
 
 > Order holds only within a partition. Key by order id: the partition is a hash of the key, so
 > one order's events stay in one partition. Broken by: no key, adding partitions (`hash % N`
@@ -470,3 +470,41 @@ Rule behind it: every long-lived EventEmitter (pool, socket, stream, Kafka clien
 > The manifest only names the Secret and key (`secretKeyRef`); the value lives in the cluster.
 > A Secret in git is still a leak: it is only base64. Sealed Secrets, External Secrets or a
 > vault.
+
+## 9. Mock interview, 2026-12-14: 20 questions, polished until ✅
+
+Old ❌ and 🟡 from the diagnostic were re-asked; their marks in section 5 are updated. Start:
+✅ 3, 🟡 13, ❌ 4. After polishing: ✅ 18, 🟡 1, ❌ 1. Retained from 2026-12-06: cache-aside,
+deadlock, the event loop order. Lost and relearned: outbox ("consumer", not "user"), the Kafka key
+(the order id, not the event id).
+
+Next mock, first: graceful shutdown with PID 1, and the Docker image.
+
+### Graceful shutdown, and why `CMD ["node", ...]` · 📚 module 11 · ❌
+
+> On SIGTERM the server stops taking new connections, finishes the requests in flight, closes
+> the pool and exits 0. A timer exits 1 if something hangs, before SIGKILL. The CMD starts node
+> directly, so node is PID 1 and gets SIGTERM; `pnpm start` does not pass it on.
+
+### How do you build a small and safe Node image? · 📚 module 11 · 🟡
+
+Said: slim base, multi-stage, production dependencies, `.dockerignore`, non-root user. Missing:
+layer caching (install before copying the code) and the exec-form `CMD` (see above).
+
+### The libuv thread pool, and 100 `scrypt` calls at once · 📚 module 10 · ❌ → ✅
+
+> Sockets do not use it, the OS handles them. 4 threads by default (`UV_THREADPOOL_SIZE`) for
+> what the OS cannot do asynchronously and heavy work: fs, `dns.lookup`, zlib, crypto. 4 run, 96
+> wait, the last one after about 25 × 20 ms = 500 ms. The queue is shared: every thread pool
+> operation waits behind them, while the event loop and the network keep working.
+
+### A dependency slows from 200 ms to 2 s at the same 100 RPS · 📚 modules 9–10 · ❌ → ✅
+
+> Little's law: 100 × 0.2 s = 20 requests in flight, 100 × 2 s = 200. They hold memory and pool
+> connections, the pool is shared, so every endpoint waits: a cascading failure. Protection:
+> timeouts, a circuit breaker, a pool timeout, and no database connection held during a network
+> call.
+
+### Liveness vs readiness, with the database in liveness · 📚 module 11 · 🟡 → ✅
+
+Answer in section 8. Say "all pods" restart, and "I tested it: zero restarts".
