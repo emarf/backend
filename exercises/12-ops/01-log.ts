@@ -11,5 +11,36 @@ export function formatLog(
   fields: Record<string, unknown> = {},
   now: () => Date = () => new Date(),
 ): string {
-  return `[${now().toISOString()}] ${level.toUpperCase()} ${msg} ${JSON.stringify(fields)}`;
+  const log = {
+    time: now().toISOString(),
+    level,
+    msg,
+    ...(redact(fields) as Record<string, unknown>),
+  };
+
+  return JSON.stringify(log);
+}
+
+const SECRET_KEY = /password|token|secret|authorization|cookie/i;
+
+function redact(value: unknown): unknown {
+  if (value instanceof Error) {
+    return { name: value.name, message: value.message, stack: value.stack };
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((val) => redact(val));
+  }
+
+  if (typeof value === 'object' && value != null) {
+    const newFields: Record<string, unknown> = {};
+
+    for (const [key, field] of Object.entries(value)) {
+      newFields[key] = SECRET_KEY.test(key) ? '[REDACTED]' : redact(field);
+    }
+
+    return newFields;
+  }
+
+  return value;
 }

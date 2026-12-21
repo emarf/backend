@@ -15,15 +15,20 @@ type Series = { labels: string; buckets: number[]; sum: number; count: number };
 export function createMetrics(bounds: number[] = [0.05, 0.1, 0.25, 0.5, 1]) {
   const series = new Map<string, Series>();
 
-  function observe({ method, path, status, seconds }: Observation): void {
-    const labels = `method="${method}",route="${path}",status="${status}"`;
+  function observe({ method, route, status, seconds }: Observation): void {
+    const routeLabel = route ?? 'unmatched';
+    const labels = `method="${method}",route="${routeLabel}",status="${status}"`;
     let s = series.get(labels);
     if (!s) {
       s = { labels, buckets: bounds.map(() => 0), sum: 0, count: 0 };
       series.set(labels, s);
     }
-    const i = bounds.findIndex((le) => seconds <= le);
-    if (i !== -1) s.buckets[i]++;
+
+    bounds.forEach((le, index) => {
+      if (seconds <= le) {
+        s.buckets[index] += 1;
+      }
+    });
     s.sum += seconds;
     s.count++;
   }

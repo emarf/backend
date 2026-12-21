@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
@@ -5,18 +6,26 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 // the other services it calls: the caller sends it in the `x-request-id` header. The middleware
 // sets the id, and any code deeper down (a service, the logger) reads it with getRequestId(),
 // without passing it through every function.
-let currentId: string | undefined;
+
+const storage = new AsyncLocalStorage<string>();
+const regex = /^[a-zA-Z0-9_-]{1,64}$/;
 
 export function requestId(
   req: IncomingMessage,
   res: ServerResponse,
   next: () => void,
 ): void {
-  currentId = randomUUID();
+  const reqHeaderId = req.headers['x-request-id'];
+  const currentId =
+    typeof reqHeaderId === 'string' && regex.test(reqHeaderId)
+      ? reqHeaderId
+      : randomUUID();
+
   res.setHeader('x-request-id', currentId);
-  next();
+
+  storage.run(currentId, next);
 }
 
 export function getRequestId(): string | undefined {
-  return currentId;
+  return storage.getStore();
 }
