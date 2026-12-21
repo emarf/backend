@@ -1,11 +1,8 @@
-import {
-  Controller,
-  Get,
-  Logger,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { Pool } from 'pg';
 import { Public } from '../auth/public.decorator';
+import { formatLog } from '../ops/log';
+import { getRequestId } from '../ops/request-id';
 
 // Module 11, task 01. Kubernetes asks the app two different questions:
 // GET /health (liveness): is the process alive? No dependencies, so a database outage does not
@@ -14,7 +11,6 @@ import { Public } from '../auth/public.decorator';
 @Public()
 @Controller('health')
 export class HealthController {
-  private readonly logger = new Logger(HealthController.name);
   constructor(private readonly db: Pool) {}
 
   @Get()
@@ -28,7 +24,13 @@ export class HealthController {
       await this.db.query('SELECT 1');
       return { status: 'ok' };
     } catch (error) {
-      this.logger.error('Readiness check failed: database unavailable', error);
+      const requestId = getRequestId();
+      console.log(
+        formatLog('error', 'Readiness check failed: database unavailable', {
+          error,
+          requestId,
+        }),
+      );
       throw new ServiceUnavailableException('Database unavailable');
     }
   }
